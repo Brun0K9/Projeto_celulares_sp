@@ -1,0 +1,1213 @@
+{
+  "datasets": [
+    {
+      "name": "c6742da7",
+      "displayName": "silver_celulares_sp",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.treinamentos.silver_celulares_sp",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "LATITUDE_CELULA",
+            "expr": "ROUND(source.LATITUDE, 3)"
+          },
+          {
+            "name": "LONGITUDE_CELULA",
+            "expr": "ROUND(source.LONGITUDE, 3)"
+          },
+          {
+            "name": "BAIRRO_LATITUDE",
+            "expr": "AVG(source.LATITUDE) OVER (PARTITION BY source.CIDADE, source.BAIRRO)",
+            "comment": "Centroide (latitude média) das ocorrências do par município/bairro",
+            "displayName": "Latitude do bairro"
+          },
+          {
+            "name": "BAIRRO_LONGITUDE",
+            "expr": "AVG(source.LONGITUDE) OVER (PARTITION BY source.CIDADE, source.BAIRRO)",
+            "comment": "Centroide (longitude média) das ocorrências do par município/bairro",
+            "displayName": "Longitude do bairro"
+          },
+          {
+            "name": "MUNICIPIO_BAIRRO",
+            "expr": "CONCAT(source.CIDADE, ' — ', source.BAIRRO)",
+            "comment": "Rótulo combinado município e bairro, usado no ranking de bairros",
+            "displayName": "Município — Bairro"
+          },
+          {
+            "name": "MUNICIPIO_IBGE",
+            "expr": "CAST(source.COD_IBGE AS STRING)",
+            "comment": "Código IBGE do município, identificador de região para o mapa coroplético",
+            "displayName": "Município (código IBGE)"
+          },
+          {
+            "name": "MUNICIPIO_MAPA",
+            "expr": "CASE source.NOME_MUNICIPIO\n  WHEN 'S.PAULO' THEN 'São Paulo'\n  WHEN 'S.ANDRE' THEN 'Santo André'\n  WHEN 'S.ANTONIO DO PINHAL' THEN 'Santo Antônio do Pinhal'\n  WHEN 'S.BRANCA' THEN 'Santa Branca'\n  WHEN 'S.ISABEL' THEN 'Santa Isabel'\n  WHEN 'S.RITA DO PASSA QUATRO' THEN 'Santa Rita do Passa Quatro'\n  WHEN 'S.GERTRUDES' THEN 'Santa Gertrudes'\n  WHEN 'MAUA' THEN 'Mauá'\n  WHEN 'TABOAO DA SERRA' THEN 'Taboão da Serra'\n  WHEN 'JACAREI' THEN 'Jacareí'\n  WHEN 'TAUBATE' THEN 'Taubaté'\n  WHEN 'GUARATINGUETA' THEN 'Guaratinguetá'\n  WHEN 'CACAPAVA' THEN 'Caçapava'\n  WHEN 'JUNDIAI' THEN 'Jundiaí'\n  WHEN 'RIBEIRAO PRETO' THEN 'Ribeirão Preto'\n  WHEN 'RIBEIRAO PIRES' THEN 'Ribeirão Pires'\n  WHEN 'MOGI GUACU' THEN 'Mogi Guaçu'\n  WHEN 'EMBU-GUACU' THEN 'Embu-Guaçu'\n  WHEN 'SANTANA DE PARNAIBA' THEN 'Santana de Parnaíba'\n  WHEN 'AVARE' THEN 'Avaré'\n  WHEN 'PENAPOLIS' THEN 'Penápolis'\n  WHEN 'BRAGANCA PAULISTA' THEN 'Bragança Paulista'\n  WHEN 'SUMARE' THEN 'Sumaré'\n  WHEN 'AGUAI' THEN 'Aguaí'\n  WHEN 'S.JOSE DOS CAMPOS' THEN 'São José dos Campos'\n  WHEN 'S.JOSE DO RIO PRETO' THEN 'São José do Rio Preto'\n  WHEN 'S.JOSE DO BARREIRO' THEN 'São José do Barreiro'\n  WHEN 'S.SEBASTIAO' THEN 'São Sebastião'\n  WHEN 'S.BARBARA D''OESTE' THEN 'Santa Bárbara d''Oeste'\n  WHEN 'CAMPOS DO JORDAO' THEN 'Campos do Jordão'\n  WHEN 'GUARUJA' THEN 'Guarujá'\n  WHEN 'CUBATAO' THEN 'Cubatão'\n  WHEN 'CARAPICUIBA' THEN 'Carapicuíba'\n  WHEN 'HORTOLANDIA' THEN 'Hortolândia'\n  WHEN 'POA' THEN 'Poá'\n  WHEN 'ARUJA' THEN 'Arujá'\n  WHEN 'SALESOPOLIS' THEN 'Salesópolis'\n  WHEN 'IGARATA' THEN 'Igaratá'\n  WHEN 'PARAGUACU PAULISTA' THEN 'Paraguaçu Paulista'\n  WHEN 'ARACATUBA' THEN 'Araçatuba'\n  WHEN 'TATUI' THEN 'Tatuí'\n  WHEN 'ITARARE' THEN 'Itararé'\n  WHEN 'PERUIBE' THEN 'Peruíbe'\n  WHEN 'ITANHAEM' THEN 'Itanhaém'\n  WHEN 'VARZEA PAULISTA' THEN 'Várzea Paulista'\n  WHEN 'PIRAJUI' THEN 'Pirajuí'\n  WHEN 'LUCELIA' THEN 'Lucélia'\n  WHEN 'MIRANDOPOLIS' THEN 'Mirandópolis'\n  WHEN 'COSMOPOLIS' THEN 'Cosmópolis'\n  WHEN 'JAU' THEN 'Jaú'\n  WHEN 'OLIMPIA' THEN 'Olímpia'\n  ELSE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(INITCAP(REPLACE(REPLACE(REPLACE(source.NOME_MUNICIPIO, 'STO.', 'SANTO '), 'STA.', 'SANTA '), 'S.', 'SÃO ')), ' Do ', ' do '), ' Da ', ' da '), ' Dos ', ' dos '), ' Das ', ' das '), ' De ', ' de ')\nEND",
+            "comment": "Nome do município normalizado para casar com os limites administrativos do mapa (Mapbox)",
+            "displayName": "Município (mapa)"
+          },
+          {
+            "name": "BAIRRO_MAPA",
+            "expr": "CASE UPPER(source.BAIRRO)\n  WHEN 'SE' THEN 'Sé'\n  WHEN 'REPUBLICA' THEN 'República'\n  WHEN 'BRAS' THEN 'Brás'\n  WHEN 'SANTA CECILIA' THEN 'Santa Cecília'\n  WHEN 'BELEM' THEN 'Belém'\n  WHEN 'SAUDE' THEN 'Saúde'\n  WHEN 'SACOMA' THEN 'Sacomã'\n  WHEN 'TATUAPE' THEN 'Tatuapé'\n  WHEN 'CANGAIBA' THEN 'Cangaíba'\n  WHEN 'JACANA' THEN 'Jaçana'\n  WHEN 'JARAGUA' THEN 'Jaraguá'\n  WHEN 'JAGUARE' THEN 'Jaguaré'\n  WHEN 'BUTANTA' THEN 'Butantã'\n  WHEN 'CONSOLACAO' THEN 'Consolação'\n  ELSE REPLACE(REPLACE(REPLACE(REPLACE(INITCAP(source.BAIRRO), ' Do ', ' do '), ' Da ', ' da '), ' Dos ', ' dos '), ' Das ', ' das ')\nEND",
+            "comment": "Nome do bairro normalizado para casar com distritos/subdistritos do mapa (Mapbox)",
+            "displayName": "Bairro (mapa)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "c351a64c",
+      "displayName": "Ocorrências",
+      "layout": [
+        {
+          "widget": {
+            "name": "7175ca26",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "DESCR_PERIODO",
+                      "expression": "`DESCR_PERIODO`"
+                    },
+                    {
+                      "name": "BAIRRO_LATITUDE",
+                      "expression": "`BAIRRO_LATITUDE`"
+                    },
+                    {
+                      "name": "BAIRRO_LONGITUDE",
+                      "expression": "`BAIRRO_LONGITUDE`"
+                    },
+                    {
+                      "name": "BAIRRO",
+                      "expression": "`BAIRRO`"
+                    },
+                    {
+                      "name": "CIDADE",
+                      "expression": "`CIDADE`"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`BAIRRO` IS NOT NULL AND `BAIRRO_LATITUDE` IS NOT NULL AND `BAIRRO_LONGITUDE` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Ocorrências por município e bairro",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "coordinateType": "longitude-latitude",
+                  "latitude": {
+                    "fieldName": "BAIRRO_LATITUDE"
+                  },
+                  "longitude": {
+                    "fieldName": "BAIRRO_LONGITUDE"
+                  }
+                },
+                "color": {
+                  "fieldName": "DESCR_PERIODO",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "size": {
+                  "fieldName": "measure(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "BAIRRO"
+                  },
+                  {
+                    "fieldName": "CIDADE"
+                  },
+                  {
+                    "fieldName": "measure(count)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "modelo_celular",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "MARCA_OBJETO",
+                      "expression": "`MARCA_OBJETO`"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`MARCA_OBJETO` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Celulares por marca/modelo",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "MARCA_OBJETO",
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "concentracao_bairros",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "MUNICIPIO_BAIRRO",
+                      "expression": "`MUNICIPIO_BAIRRO`"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`BAIRRO` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Concentração de ocorrências por bairro"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "MUNICIPIO_BAIRRO",
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "periodo_por_bairro",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    },
+                    {
+                      "name": "DESCR_PERIODO",
+                      "expression": "`DESCR_PERIODO`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`BAIRRO` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Período com mais ocorrências por bairro",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "DESCR_PERIODO",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "c7eb1180",
+      "displayName": "Analítico",
+      "layout": [
+        {
+          "widget": {
+            "name": "filtro_marca",
+            "queries": [
+              {
+                "name": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_MARCA_OBJETO",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "MARCA_OBJETO",
+                      "expression": "`MARCA_OBJETO`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "isCaseSensitive": false,
+              "matchMode": "contains",
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Marca do celular"
+              },
+              "widgetType": "filter-text-entry",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "MARCA_OBJETO",
+                    "queryName": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_MARCA_OBJETO"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_bairro",
+            "queries": [
+              {
+                "name": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_BAIRRO",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "BAIRRO",
+                      "expression": "`BAIRRO`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "isCaseSensitive": false,
+              "matchMode": "contains",
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Bairro",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-text-entry",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "BAIRRO",
+                    "queryName": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_BAIRRO"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_municipio",
+            "queries": [
+              {
+                "name": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_CIDADE",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "CIDADE",
+                      "expression": "`CIDADE`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "isCaseSensitive": false,
+              "matchMode": "contains",
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Município"
+              },
+              "widgetType": "filter-text-entry",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "CIDADE",
+                    "queryName": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_CIDADE"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_rubrica",
+            "queries": [
+              {
+                "name": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_DESCR_PERIODO",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "DESCR_PERIODO",
+                      "expression": "`DESCR_PERIODO`"
+                    },
+                    {
+                      "name": "DESCR_PERIODO_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Periodo",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "DESCR_PERIODO",
+                    "queryName": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_DESCR_PERIODO"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_data",
+            "queries": [
+              {
+                "name": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_DATA_OCORRENCIA_BO",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "DATA_OCORRENCIA_BO",
+                      "expression": "`DATA_OCORRENCIA_BO`"
+                    },
+                    {
+                      "name": "DATA_OCORRENCIA_BO_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Data da ocorrência",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "DATA_OCORRENCIA_BO",
+                    "queryName": "dashboards/01f1e28361f51dc7b89f274042ca2159/datasets/01f1efebb40c12c49c291380eb4ca5bd_DATA_OCORRENCIA_BO"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "contador_ocorrencias",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Ocorrências filtradas",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "tabela_detalhada",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c6742da7",
+                  "fields": [
+                    {
+                      "name": "ID_DELEGACIA",
+                      "expression": "`ID_DELEGACIA`"
+                    },
+                    {
+                      "name": "NOME_DEPARTAMENTO",
+                      "expression": "`NOME_DEPARTAMENTO`"
+                    },
+                    {
+                      "name": "NOME_SECCIONAL",
+                      "expression": "`NOME_SECCIONAL`"
+                    },
+                    {
+                      "name": "NOME_DELEGACIA",
+                      "expression": "`NOME_DELEGACIA`"
+                    },
+                    {
+                      "name": "NOME_MUNICIPIO",
+                      "expression": "`NOME_MUNICIPIO`"
+                    },
+                    {
+                      "name": "ANO_BO",
+                      "expression": "`ANO_BO`"
+                    },
+                    {
+                      "name": "NUM_BO",
+                      "expression": "`NUM_BO`"
+                    },
+                    {
+                      "name": "VERSAO",
+                      "expression": "`VERSAO`"
+                    },
+                    {
+                      "name": "NOME_DEPARTAMENTO_CIRC",
+                      "expression": "`NOME_DEPARTAMENTO_CIRC`"
+                    },
+                    {
+                      "name": "NOME_SECCIONAL_CIRC",
+                      "expression": "`NOME_SECCIONAL_CIRC`"
+                    },
+                    {
+                      "name": "NOME_DELEGACIA_CIRC",
+                      "expression": "`NOME_DELEGACIA_CIRC`"
+                    },
+                    {
+                      "name": "NOME_MUNICIPIO_CIRC",
+                      "expression": "`NOME_MUNICIPIO_CIRC`"
+                    },
+                    {
+                      "name": "DATA_OCORRENCIA_BO",
+                      "expression": "`DATA_OCORRENCIA_BO`"
+                    },
+                    {
+                      "name": "HORA_OCORRENCIA",
+                      "expression": "`HORA_OCORRENCIA`"
+                    },
+                    {
+                      "name": "DESCRICAO_APRESENTACAO",
+                      "expression": "`DESCRICAO_APRESENTACAO`"
+                    },
+                    {
+                      "name": "DATAHORA_REGISTRO_BO",
+                      "expression": "`DATAHORA_REGISTRO_BO`"
+                    },
+                    {
+                      "name": "DATA_COMUNICACAO_BO",
+                      "expression": "`DATA_COMUNICACAO_BO`"
+                    },
+                    {
+                      "name": "DATAHORA_IMPRESSAO_BO",
+                      "expression": "`DATAHORA_IMPRESSAO_BO`"
+                    },
+                    {
+                      "name": "DESCR_PERIODO",
+                      "expression": "`DESCR_PERIODO`"
+                    },
+                    {
+                      "name": "AUTORIA_BO",
+                      "expression": "`AUTORIA_BO`"
+                    },
+                    {
+                      "name": "TIPO_INTOLERANCIA",
+                      "expression": "`TIPO_INTOLERANCIA`"
+                    },
+                    {
+                      "name": "FLAG_INTOLERANCIA",
+                      "expression": "`FLAG_INTOLERANCIA`"
+                    },
+                    {
+                      "name": "FLAG_FLAGRANTE",
+                      "expression": "`FLAG_FLAGRANTE`"
+                    },
+                    {
+                      "name": "FLAG_STATUS",
+                      "expression": "`FLAG_STATUS`"
+                    },
+                    {
+                      "name": "DESC_LEI",
+                      "expression": "`DESC_LEI`"
+                    },
+                    {
+                      "name": "FLAG_ATO_INFRACIONAL",
+                      "expression": "`FLAG_ATO_INFRACIONAL`"
+                    },
+                    {
+                      "name": "RUBRICA",
+                      "expression": "`RUBRICA`"
+                    },
+                    {
+                      "name": "DESCR_CONDUTA",
+                      "expression": "`DESCR_CONDUTA`"
+                    },
+                    {
+                      "name": "DESDOBRAMENTO",
+                      "expression": "`DESDOBRAMENTO`"
+                    },
+                    {
+                      "name": "CIRCUNSTANCIA",
+                      "expression": "`CIRCUNSTANCIA`"
+                    },
+                    {
+                      "name": "DESCR_TIPOLOCAL",
+                      "expression": "`DESCR_TIPOLOCAL`"
+                    },
+                    {
+                      "name": "DESCR_SUBTIPOLOCAL",
+                      "expression": "`DESCR_SUBTIPOLOCAL`"
+                    },
+                    {
+                      "name": "CIDADE",
+                      "expression": "`CIDADE`"
+                    },
+                    {
+                      "name": "BAIRRO",
+                      "expression": "`BAIRRO`"
+                    },
+                    {
+                      "name": "CEP",
+                      "expression": "`CEP`"
+                    },
+                    {
+                      "name": "LOGRADOURO_VERSAO",
+                      "expression": "`LOGRADOURO_VERSAO`"
+                    },
+                    {
+                      "name": "LOGRADOURO",
+                      "expression": "`LOGRADOURO`"
+                    },
+                    {
+                      "name": "NUMERO_LOGRADOURO",
+                      "expression": "`NUMERO_LOGRADOURO`"
+                    },
+                    {
+                      "name": "LATITUDE",
+                      "expression": "`LATITUDE`"
+                    },
+                    {
+                      "name": "LONGITUDE",
+                      "expression": "`LONGITUDE`"
+                    },
+                    {
+                      "name": "CONT_OBJETO",
+                      "expression": "`CONT_OBJETO`"
+                    },
+                    {
+                      "name": "DESCR_MODO_OBJETO",
+                      "expression": "`DESCR_MODO_OBJETO`"
+                    },
+                    {
+                      "name": "DESCR_TIPO_OBJETO",
+                      "expression": "`DESCR_TIPO_OBJETO`"
+                    },
+                    {
+                      "name": "DESCR_SUBTIPO_OBJETO",
+                      "expression": "`DESCR_SUBTIPO_OBJETO`"
+                    },
+                    {
+                      "name": "DESCR_UNIDADE",
+                      "expression": "`DESCR_UNIDADE`"
+                    },
+                    {
+                      "name": "QUANTIDADE_OBJETO",
+                      "expression": "`QUANTIDADE_OBJETO`"
+                    },
+                    {
+                      "name": "MARCA_OBJETO",
+                      "expression": "`MARCA_OBJETO`"
+                    },
+                    {
+                      "name": "FLAG_BLOQUEIO",
+                      "expression": "`FLAG_BLOQUEIO`"
+                    },
+                    {
+                      "name": "FLAG_DESBLOQUEIO",
+                      "expression": "`FLAG_DESBLOQUEIO`"
+                    },
+                    {
+                      "name": "MES_REGISTRO_BO",
+                      "expression": "`MES_REGISTRO_BO`"
+                    },
+                    {
+                      "name": "ANO_REGISTRO_BO",
+                      "expression": "`ANO_REGISTRO_BO`"
+                    },
+                    {
+                      "name": "CMD",
+                      "expression": "`CMD`"
+                    },
+                    {
+                      "name": "BTL",
+                      "expression": "`BTL`"
+                    },
+                    {
+                      "name": "CIA",
+                      "expression": "`CIA`"
+                    },
+                    {
+                      "name": "COD_IBGE",
+                      "expression": "`COD_IBGE`"
+                    },
+                    {
+                      "name": "_arquivo_origem",
+                      "expression": "`_arquivo_origem`"
+                    },
+                    {
+                      "name": "_data_ingestao",
+                      "expression": "`_data_ingestao`"
+                    },
+                    {
+                      "name": "DATAHORA_OCORRENCIA",
+                      "expression": "`DATAHORA_OCORRENCIA`"
+                    },
+                    {
+                      "name": "LATITUDE_CELULA",
+                      "expression": "`LATITUDE_CELULA`"
+                    },
+                    {
+                      "name": "LONGITUDE_CELULA",
+                      "expression": "`LONGITUDE_CELULA`"
+                    },
+                    {
+                      "name": "BAIRRO_LATITUDE",
+                      "expression": "`BAIRRO_LATITUDE`"
+                    },
+                    {
+                      "name": "BAIRRO_LONGITUDE",
+                      "expression": "`BAIRRO_LONGITUDE`"
+                    },
+                    {
+                      "name": "MUNICIPIO_BAIRRO",
+                      "expression": "`MUNICIPIO_BAIRRO`"
+                    },
+                    {
+                      "name": "MUNICIPIO_IBGE",
+                      "expression": "`MUNICIPIO_IBGE`"
+                    },
+                    {
+                      "name": "MUNICIPIO_MAPA",
+                      "expression": "`MUNICIPIO_MAPA`"
+                    },
+                    {
+                      "name": "BAIRRO_MAPA",
+                      "expression": "`BAIRRO_MAPA`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Ocorrências detalhadas",
+                  "fields": []
+                }
+              },
+              "rowsPerPage": 25,
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "ID_DELEGACIA"
+                  },
+                  {
+                    "fieldName": "NOME_DEPARTAMENTO"
+                  },
+                  {
+                    "fieldName": "NOME_SECCIONAL"
+                  },
+                  {
+                    "fieldName": "NOME_DELEGACIA"
+                  },
+                  {
+                    "fieldName": "NOME_MUNICIPIO"
+                  },
+                  {
+                    "fieldName": "ANO_BO"
+                  },
+                  {
+                    "fieldName": "NUM_BO",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "VERSAO"
+                  },
+                  {
+                    "fieldName": "NOME_DEPARTAMENTO_CIRC"
+                  },
+                  {
+                    "fieldName": "NOME_SECCIONAL_CIRC"
+                  },
+                  {
+                    "fieldName": "NOME_DELEGACIA_CIRC"
+                  },
+                  {
+                    "fieldName": "NOME_MUNICIPIO_CIRC"
+                  },
+                  {
+                    "fieldName": "DATA_OCORRENCIA_BO",
+                    "format": {
+                      "date": "year-month-day",
+                      "type": "date"
+                    }
+                  },
+                  {
+                    "fieldName": "HORA_OCORRENCIA"
+                  },
+                  {
+                    "fieldName": "DESCRICAO_APRESENTACAO"
+                  },
+                  {
+                    "fieldName": "DATAHORA_REGISTRO_BO",
+                    "format": {
+                      "date": "year-month-day",
+                      "time": "none",
+                      "type": "date-time"
+                    }
+                  },
+                  {
+                    "fieldName": "DATA_COMUNICACAO_BO",
+                    "format": {
+                      "date": "year-month-day",
+                      "type": "date"
+                    }
+                  },
+                  {
+                    "fieldName": "DATAHORA_IMPRESSAO_BO",
+                    "format": {
+                      "date": "year-month-day",
+                      "time": "locale-hour-minute-second",
+                      "type": "date-time"
+                    }
+                  },
+                  {
+                    "fieldName": "DESCR_PERIODO"
+                  },
+                  {
+                    "fieldName": "AUTORIA_BO"
+                  },
+                  {
+                    "fieldName": "TIPO_INTOLERANCIA"
+                  },
+                  {
+                    "fieldName": "FLAG_INTOLERANCIA"
+                  },
+                  {
+                    "fieldName": "FLAG_FLAGRANTE"
+                  },
+                  {
+                    "fieldName": "FLAG_STATUS"
+                  },
+                  {
+                    "fieldName": "DESC_LEI"
+                  },
+                  {
+                    "fieldName": "FLAG_ATO_INFRACIONAL"
+                  },
+                  {
+                    "fieldName": "RUBRICA",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "DESCR_CONDUTA"
+                  },
+                  {
+                    "fieldName": "DESDOBRAMENTO"
+                  },
+                  {
+                    "fieldName": "CIRCUNSTANCIA"
+                  },
+                  {
+                    "fieldName": "DESCR_TIPOLOCAL"
+                  },
+                  {
+                    "fieldName": "DESCR_SUBTIPOLOCAL"
+                  },
+                  {
+                    "fieldName": "CIDADE",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "BAIRRO",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "CEP"
+                  },
+                  {
+                    "fieldName": "LOGRADOURO_VERSAO"
+                  },
+                  {
+                    "fieldName": "LOGRADOURO",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "NUMERO_LOGRADOURO"
+                  },
+                  {
+                    "fieldName": "LATITUDE"
+                  },
+                  {
+                    "fieldName": "LONGITUDE"
+                  },
+                  {
+                    "fieldName": "CONT_OBJETO"
+                  },
+                  {
+                    "fieldName": "DESCR_MODO_OBJETO"
+                  },
+                  {
+                    "fieldName": "DESCR_TIPO_OBJETO"
+                  },
+                  {
+                    "fieldName": "DESCR_SUBTIPO_OBJETO"
+                  },
+                  {
+                    "fieldName": "DESCR_UNIDADE"
+                  },
+                  {
+                    "fieldName": "QUANTIDADE_OBJETO"
+                  },
+                  {
+                    "fieldName": "MARCA_OBJETO",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "FLAG_BLOQUEIO"
+                  },
+                  {
+                    "fieldName": "FLAG_DESBLOQUEIO"
+                  },
+                  {
+                    "fieldName": "MES_REGISTRO_BO"
+                  },
+                  {
+                    "fieldName": "ANO_REGISTRO_BO"
+                  },
+                  {
+                    "fieldName": "CMD"
+                  },
+                  {
+                    "fieldName": "BTL"
+                  },
+                  {
+                    "fieldName": "CIA"
+                  },
+                  {
+                    "fieldName": "COD_IBGE"
+                  },
+                  {
+                    "fieldName": "_arquivo_origem"
+                  },
+                  {
+                    "fieldName": "_data_ingestao",
+                    "format": {
+                      "date": "year-month-day",
+                      "time": "locale-hour-minute-second",
+                      "type": "date-time"
+                    }
+                  },
+                  {
+                    "fieldName": "DATAHORA_OCORRENCIA",
+                    "format": {
+                      "date": "year-month-day",
+                      "time": "locale-hour-minute-second",
+                      "type": "date-time"
+                    }
+                  },
+                  {
+                    "fieldName": "LATITUDE_CELULA"
+                  },
+                  {
+                    "fieldName": "LONGITUDE_CELULA"
+                  },
+                  {
+                    "fieldName": "BAIRRO_LATITUDE"
+                  },
+                  {
+                    "fieldName": "BAIRRO_LONGITUDE"
+                  },
+                  {
+                    "fieldName": "MUNICIPIO_BAIRRO"
+                  },
+                  {
+                    "fieldName": "MUNICIPIO_IBGE"
+                  },
+                  {
+                    "fieldName": "MUNICIPIO_MAPA"
+                  },
+                  {
+                    "fieldName": "BAIRRO_MAPA"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 12
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
