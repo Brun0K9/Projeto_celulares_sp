@@ -1,0 +1,11 @@
+command:
+  - python
+  - app_api.py
+
+env:
+  - name: MODEL_SERVING_ENDPOINT
+    value: svm_crime_risk_celulares_sp
+  # O runtime do Apps injeta DATABRICKS_CLIENT_ID/SECRET; o host nem sempre
+  # vem no ambiente — fixamos aqui para o SDK (OAuth M2M) e os fallbacks REST.
+  - name: DATABRICKS_HOST
+    value: https://dbc-04544e6d-81e2.cloud.databricks.com
