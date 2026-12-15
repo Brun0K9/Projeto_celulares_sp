@@ -160,11 +160,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const clearError = useCallback(() => setError(null), []);
 
-  /** Busca textual: marca o local no mapa e consulta a previsão dele. */
+  /**
+   * Busca textual: marca o local no mapa e consulta a previsão em segundo
+   * plano — SEM trocar de aba (o resultado aparece no popup do marcador e
+   * na aba Previsão quando o usuário a abrir).
+   */
   const searchLocation = useCallback(
     (lat: number, lng: number, label: string) => {
       setSearchedLocation({ lat, lng, label });
-      void predictLocation(lat, lng);
+      void predictLocation(lat, lng, undefined, false);
     },
     [predictLocation],
   );

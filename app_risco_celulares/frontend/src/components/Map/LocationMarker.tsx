@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { CircleMarker, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, Popup, Tooltip, useMap } from 'react-leaflet';
+import type { CircleMarker as LeafletCircleMarker } from 'leaflet';
 import { useApp } from '../../contexts/AppContext';
 
 /**
@@ -8,9 +9,10 @@ import { useApp } from '../../contexts/AppContext';
  * ponto definido.
  */
 export default function LocationMarker() {
-  const { userLocation, locateUser, searchedLocation } = useApp();
+  const { userLocation, locateUser, searchedLocation, selected, loading, error, setActiveTab } = useApp();
   const map = useMap();
   const didInit = useRef(false);
+  const searchedRef = useRef<LeafletCircleMarker | null>(null);
 
   // Detecção automática na primeira carga.
   useEffect(() => {
@@ -27,12 +29,19 @@ export default function LocationMarker() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userLocation, map]);
 
-  // Local pesquisado por texto: centraliza com zoom de bairro.
+  // Local pesquisado por texto: centraliza com zoom de bairro e abre o popup.
   useEffect(() => {
     if (searchedLocation) {
       map.flyTo([searchedLocation.lat, searchedLocation.lng], 14, { duration: 1 });
+      searchedRef.current?.openPopup();
     }
   }, [searchedLocation, map]);
+
+  // Previsão do local pesquisado (o resultado fica no contexto quando é a última consulta).
+  const resultHere =
+    selected && searchedLocation && selected.lat === searchedLocation.lat && selected.lng === searchedLocation.lng
+      ? selected
+      : null;
 
   return (
     <>
@@ -56,11 +65,40 @@ export default function LocationMarker() {
       )}
       {searchedLocation && (
         <CircleMarker
+          ref={searchedRef}
           center={[searchedLocation.lat, searchedLocation.lng]}
           radius={8}
           pathOptions={{ color: '#ffffff', fillColor: '#f59e0b', fillOpacity: 1, weight: 3 }}
         >
           <Tooltip>{searchedLocation.label}</Tooltip>
+          <Popup minWidth={190}>
+            <div className="text-xs space-y-1.5">
+              <div className="font-semibold text-slate-800 dark:text-slate-100">
+                {searchedLocation.label}
+              </div>
+              {resultHere ? (
+                <>
+                  <div className="text-base font-bold" style={{ color: resultHere.color }}>
+                    {Math.round(resultHere.score * 100)}% · {resultHere.level}
+                  </div>
+                  <div className="text-slate-500 dark:text-slate-400">Período: {resultHere.periodo}</div>
+                </>
+              ) : loading ? (
+                <div className="text-slate-500 dark:text-slate-400">⏳ Calculando risco…</div>
+              ) : (
+                error && (
+                  <div className="text-red-600 dark:text-red-400">⚠️ Falha na consulta</div>
+                )
+              )}
+              <button
+                type="button"
+                onClick={() => setActiveTab('previsao')}
+                className="text-sky-600 dark:text-sky-300 underline hover:no-underline"
+              >
+                Ver detalhes →
+              </button>
+            </div>
+          </Popup>
         </CircleMarker>
       )}
     </>

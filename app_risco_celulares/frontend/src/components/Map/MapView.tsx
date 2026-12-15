@@ -18,7 +18,9 @@ function MapClickHandler() {
   useMapEvents({
     click(e) {
       if (!loading) {
-        void predictLocation(e.latlng.lat, e.latlng.lng);
+        // Calcula em segundo plano — o usuário permanece no mapa
+        // (a célula clicada fica colorida; detalhes na aba Previsão).
+        void predictLocation(e.latlng.lat, e.latlng.lng, undefined, false);
       }
     },
   });
